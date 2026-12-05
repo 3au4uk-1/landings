@@ -31,6 +31,7 @@
 .bc-dim__num{height:44px;padding:0 10px;text-align:center;font-size:16px}
 .bc-dim__num[aria-invalid="true"]{border-color:var(--obg-accent,#FE5D26)}
 .bc-range{width:100%;accent-color:var(--obg-accent,#FE5D26);height:28px;cursor:pointer}
+.bc-grommets{margin-bottom:8px}
 .bc-help{margin:6px 0 0;font:13px/18px Inter,sans-serif;color:rgba(49,45,43,.6)}
 .bc-presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .bc-presets .obg-chip{min-height:36px}
@@ -39,18 +40,6 @@
 .bc-custom b{font:700 16px/22px Inter,sans-serif;color:#312D2B}
 .bc-custom span{font:14px/20px Inter,sans-serif;color:#312D2B}
 .bc-custom .obg-btn{align-self:flex-start}
-.bc-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-.bc-row .bc-dim__label{margin:0}
-.bc-qty{display:flex;align-items:center;gap:6px}
-.bc-qty__b{width:44px;height:44px;border:1px solid rgba(49,45,43,.15);border-radius:12px;background:#fff;font:600 20px/1 Inter,sans-serif;cursor:pointer;color:#312D2B}
-.bc-qty__b:hover{border-color:var(--obg-accent,#FE5D26);color:var(--obg-accent,#FE5D26)}
-.bc-qty__in{width:72px;height:44px;text-align:center;font-size:16px;padding:0 6px}
-.bc-sides{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.bc-check{position:relative;display:block;cursor:pointer}
-.bc-check input{position:absolute;opacity:0;width:1px;height:1px}
-.bc-check span{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid rgba(49,45,43,.15);border-radius:12px;font:500 14px/18px Inter,sans-serif;color:#312D2B;background:#fff}
-.bc-check input:checked+span{border-color:var(--obg-accent,#FE5D26);background:var(--obg-accent-tint,#FFEFEA);color:var(--obg-accent-hover,#D95427)}
-.bc-check input:focus-visible+span{outline:3px solid var(--obg-accent,#FE5D26);outline-offset:2px}
 .bc-drop{display:flex;flex-direction:column;gap:4px;padding:18px;border:2px dashed rgba(49,45,43,.2);border-radius:16px;cursor:pointer;text-align:center;background:#fafafa;transition:border-color .15s,background .15s}
 .bc-drop:hover,.bc-drop.is-over{border-color:var(--obg-accent,#FE5D26);background:var(--obg-accent-tint,#FFEFEA)}
 .bc-drop:focus-within{outline:3px solid var(--obg-accent,#FE5D26);outline-offset:2px}
@@ -97,7 +86,6 @@
   .bc-panel{padding:4px 16px 20px}
   .bc-dim{grid-template-columns:1fr 92px;gap:8px}
   .bc-dim .bc-range{grid-column:1/-1}
-  .bc-sides{grid-template-columns:repeat(2,1fr)}
   .bc-slider{grid-template-columns:1fr;gap:2px}
   .bc-sum__price{font-size:34px;line-height:42px}
 }

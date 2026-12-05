@@ -8,8 +8,8 @@
   var LIFT = 0.25;          // баннер приподнят над землёй в превью, м
 
   var state = {
-    w: CFG.DEFAULTS.width, h: CFG.DEFAULTS.height, qty: CFG.DEFAULTS.qty,
-    sides: { top: true, right: true, bottom: true, left: true },
+    w: CFG.DEFAULTS.width, h: CFG.DEFAULTS.height,
+    grommets: CFG.DEFAULTS.grommets !== false,
     bg: CFG.DEFAULTS.bg, img: null, fileName: '', fit: 'logo',
     ls: 60, lx: 50, ly: 50
   };
@@ -20,8 +20,6 @@
   function num(v) { var n = parseFloat(String(v).replace(',', '.').replace(/[^\d.]/g, '')); return isFinite(n) ? n : NaN; }
   function snap(n) { return Math.round(n / CFG.SIZE_STEP) * CFG.SIZE_STEP; }
   function isCustom() { return state.w > CFG.MAX_WIDTH + 1e-9 || state.h > CFG.MAX_HEIGHT + 1e-9; }
-  function sideList() { return ['top', 'bottom', 'left', 'right'].filter(function (k) { return state.sides[k]; }); }
-  var SIDE_RU = { top: 'сверху', bottom: 'снизу', left: 'слева', right: 'справа' };
 
   /* ── холст с макетом баннера (общий для 3D-текстуры, 2D и превью в заявке) ── */
   var art = document.createElement('canvas');
@@ -52,7 +50,7 @@
       c.font = '700 ' + fs + 'px Comfortaa, Inter, sans-serif';
       c.fillText('ВАШ ЛОГОТИП', W / 2, H / 2);
     }
-    drawGrommets(c, W, H);
+    if (state.grommets) drawGrommets(c, W, H);
   }
   function contrast(hex, a) {
     var v = parseInt(hex.slice(1), 16), r = v >> 16, g = (v >> 8) & 255, b = v & 255;
@@ -66,10 +64,10 @@
       var n = Math.max(CFG.COST.GROMMETS_MIN_PER_SIDE, Math.ceil(len / step - 1e-9) + 1);
       for (var i = 0; i < n; i++) pts.push(fn(i / (n - 1)));
     }
-    if (state.sides.top) side(state.w, function (t) { return [inset + t * (W - 2 * inset), inset]; });
-    if (state.sides.bottom) side(state.w, function (t) { return [inset + t * (W - 2 * inset), H - inset]; });
-    if (state.sides.left) side(state.h, function (t) { return [inset, inset + t * (H - 2 * inset)]; });
-    if (state.sides.right) side(state.h, function (t) { return [W - inset, inset + t * (H - 2 * inset)]; });
+    side(state.w, function (t) { return [inset + t * (W - 2 * inset), inset]; });
+    side(state.w, function (t) { return [inset + t * (W - 2 * inset), H - inset]; });
+    side(state.h, function (t) { return [inset, inset + t * (H - 2 * inset)]; });
+    side(state.h, function (t) { return [W - inset, inset + t * (H - 2 * inset)]; });
     c.lineWidth = Math.max(1, r * 0.55);
     pts.forEach(function (p) {
       c.beginPath(); c.arc(p[0], p[1], r, 0, Math.PI * 2);
@@ -313,9 +311,9 @@
   function update() {
     drawArt();
     renderView();
-    var custom = isCustom(), sides = sideList();
-    var desc = 'Баннер ' + fmtM(state.w) + ' × ' + fmtM(state.h) + ' м, ' + state.qty + ' шт., люверсы ' +
-      (sides.length === 4 ? 'по периметру' : sides.length ? sides.map(function (k) { return SIDE_RU[k]; }).join(', ') : 'не нужны');
+    var custom = isCustom();
+    var desc = 'Баннер ' + fmtM(state.w) + ' × ' + fmtM(state.h) + ' м, ' +
+      (state.grommets ? 'люверсы по периметру' : 'без люверсов');
     var label = desc + (state.fileName ? ', макет: ' + state.fileName : ', без макета') + ', фон ' + state.bg + '. Рядом силуэт человека 1,75 м.';
     cv3.setAttribute('aria-label', '3D-превью. ' + label); cv2.setAttribute('aria-label', 'Превью. ' + label);
     $('bc-cap').textContent = 'Масштаб: силуэт человека 1,75 м. Площадь баннера ' + fmtM2(state.w * state.h) + ' м².';
@@ -328,15 +326,17 @@
       $('bc-to-order').textContent = 'Заявка на расчёт';
       state.lastPrice = null;
     } else {
-      var cost = P.bannerCost(state.w, state.h, { qty: state.qty, sides: state.sides });
+      var cost = P.bannerCost(state.w, state.h, { grommets: state.grommets });
       var client = P.clientPrice(cost.total, CFG);
       price.classList.remove('is-custom');
       price.innerHTML = '<span class="bc-sum__from">от</span> <b id="bc-price-n">' + money(client) + '</b>';
       $('bc-to-order').textContent = 'Оставить заявку';
       var pl = cost.plan;
       addLi(list, 'Полотно', fmtM2(pl.area) + ' м²' + (pl.strips > 1 ? ', ' + pl.strips + ' полотна со сваркой' : ''));
-      addLi(list, 'Люверсы', cost.grommets + ' шт. на баннер');
-      if (state.qty > 1) addLi(list, 'За 1 баннер', 'от ' + money(P.clientPrice(cost.total, CFG) / state.qty));
+      if (state.grommets) addLi(list, 'Люверсы', cost.grommets + ' шт. по периметру');
+      else addLi(list, 'Люверсы', 'нет');
+      var note = $('bc-price-note');
+      if (note) note.textContent = state.grommets ? 'печать, проварка и люверсы, доставка по смете' : 'печать и проварка, без люверсов, доставка по смете';
       state.lastPrice = client;
     }
     state.desc = desc;
@@ -380,14 +380,18 @@
     b.addEventListener('click', function () { var p = b.dataset.size.split('x'); state.w = +p[0]; state.h = +p[1]; syncDims(); update(); });
   });
 
-  /* ── количество и люверсы ── */
-  var qIn = $('bc-qty'); qIn.max = CFG.MAX_QTY;
-  function setQty(n) { state.qty = Math.max(1, Math.min(CFG.MAX_QTY, Math.floor(n) || 1)); qIn.value = state.qty; update(); }
-  qIn.addEventListener('change', function () { setQty(+qIn.value); });
-  qIn.addEventListener('input', function () { if (+qIn.value >= 1) { state.qty = Math.min(CFG.MAX_QTY, Math.floor(+qIn.value)); update(); } });
-  document.querySelectorAll('[data-qty]').forEach(function (b) { b.addEventListener('click', function () { setQty(state.qty + +b.dataset.qty); }); });
-  document.querySelectorAll('input[name="side"]').forEach(function (cb) {
-    cb.addEventListener('change', function () { state.sides[cb.value] = cb.checked; update(); });
+  /* ── люверсы: есть / нет ── */
+  function setGrommets(on) {
+    state.grommets = !!on;
+    document.querySelectorAll('[data-grommets]').forEach(function (b) {
+      var v = b.dataset.grommets === '1';
+      b.classList.toggle('obg-on', v === state.grommets);
+      b.setAttribute('aria-checked', String(v === state.grommets));
+    });
+    update();
+  }
+  document.querySelectorAll('[data-grommets]').forEach(function (b) {
+    b.addEventListener('click', function () { setGrommets(b.dataset.grommets === '1'); });
   });
 
   /* ── цвет фона ── */
@@ -526,7 +530,7 @@
     var payload = {
       subject: 'Баннер: заявка из конструктора', name: $('bc-f-name').value.trim(), phone: phone.value.trim(),
       comment: $('bc-f-comment').value.trim(), spec: $('bc-f-spec').value,
-      width: state.w, height: state.h, qty: state.qty, sides: sideList(), bg: state.bg, file: state.fileName,
+      width: state.w, height: state.h, grommets: state.grommets, bg: state.bg, file: state.fileName,
       custom: isCustom(), price: state.lastPrice, preview: snapshot()
     };
     window.__lastLead = payload;

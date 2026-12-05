@@ -497,7 +497,7 @@
 <section class="obg-section obg-proof">
 <div class="obg-container">
 <div class="obg-proof__grid">
-<div class="obg-proof__item"><b>Цена сразу</b><span>Конфигуратор считает стоимость по размеру, количеству и люверсам. Без звонка и ожидания сметы.</span></div>
+<div class="obg-proof__item"><b>Цена сразу</b><span>Конфигуратор считает стоимость по размеру и люверсам. Без звонка и ожидания сметы.</span></div>
 <div class="obg-proof__item"><b>Видно до печати</b><span>Ваш логотип на баннере в реальных пропорциях, рядом силуэт человека ростом 1,75 м для масштаба.</span></div>
 <div class="obg-proof__item"><b>Для юрлиц и тендеров</b><span>Договор, закрывающие документы, работа по 44-ФЗ и 223-ФЗ. Монтаж и доставку добавим в смету.</span></div>
 </div>
@@ -557,23 +557,12 @@
 </fieldset>
 
 <fieldset class="bc-step">
-<legend class="bc-step__t"><span class="bc-step__n">2</span>Количество и люверсы</legend>
-<div class="bc-row">
-<label class="bc-dim__label" for="bc-qty">Количество, шт</label>
-<div class="bc-qty">
-<button type="button" class="bc-qty__b" data-qty="-1" aria-label="Меньше">−</button>
-<input class="obg-field__control bc-qty__in" id="bc-qty" type="number" min="1" max="100" step="1" inputmode="numeric" value="1">
-<button type="button" class="bc-qty__b" data-qty="1" aria-label="Больше">+</button>
+<legend class="bc-step__t" id="bc-grom-l"><span class="bc-step__n">2</span>Люверсы</legend>
+<div class="obg-chips bc-grommets" role="radiogroup" aria-labelledby="bc-grom-l">
+<button type="button" class="obg-chip obg-on" role="radio" aria-checked="true" data-grommets="1">Есть</button>
+<button type="button" class="obg-chip" role="radio" aria-checked="false" data-grommets="0">Нет</button>
 </div>
-</div>
-<p class="bc-dim__label" id="bc-sides-l">Люверсы, шаг 25 см</p>
-<div class="bc-sides" role="group" aria-labelledby="bc-sides-l">
-<label class="bc-check"><input type="checkbox" name="side" value="top" checked><span>Сверху</span></label>
-<label class="bc-check"><input type="checkbox" name="side" value="bottom" checked><span>Снизу</span></label>
-<label class="bc-check"><input type="checkbox" name="side" value="left" checked><span>Слева</span></label>
-<label class="bc-check"><input type="checkbox" name="side" value="right" checked><span>Справа</span></label>
-</div>
-<p class="bc-help">По умолчанию люверсы по всему периметру. Край проваривается с подворотом 5 см.</p>
+<p class="bc-help">Если люверсы есть, ставим их по периметру с шагом 25 см. Край проваривается с подворотом 5 см в любом случае.</p>
 </fieldset>
 
 <fieldset class="bc-step">
@@ -614,7 +603,7 @@
 <div class="bc-sum" aria-labelledby="bc-sum-t">
 <p class="bc-step__t" id="bc-sum-t"><span class="bc-step__n">4</span>Цена и заявка</p>
 <div class="bc-sum__price" id="bc-price" aria-live="polite" aria-atomic="true"><span class="bc-sum__from">от</span> <b id="bc-price-n">0 ₽</b></div>
-<p class="bc-sum__tag"><span class="bc-badge">без монтажа</span> <span id="bc-price-note">печать, проварка и люверсы, доставка по смете</span></p>
+<p class="bc-sum__tag"><span class="bc-badge">без монтажа</span> <span id="bc-price-note">печать и проварка, доставка по смете</span></p>
 <ul class="bc-sum__list" id="bc-breakdown"></ul>
 <a class="obg-btn obg-btn--primary obg-btn--lg obg-btn--block" href="#bc-order" id="bc-to-order">Оставить заявку</a>
 <p class="bc-help">Предварительная цена. Точную смету с доставкой и монтажом пришлём после проверки макета.</p>
@@ -648,7 +637,7 @@
 <h2 class="obg-section__title">Вопросы о баннерах</h2>
 </div>
 <div class="obg-faq">
-<details class="obg-faq__item"><summary>Что входит в цену?</summary><div class="obg-faq__a"><p>Полноцветная печать на баннерной ткани, проварка края с подворотом 5 см и люверсы с шагом 25 см на выбранных сторонах. Монтаж, конструкция и доставка в цену не входят, их добавим в смету.</p></div></details>
+<details class="obg-faq__item"><summary>Что входит в цену?</summary><div class="obg-faq__a"><p>Полноцветная печать на баннерной ткани, проварка края с подворотом 5 см и люверсы с шагом 25 см по периметру, если вы выбрали эту опцию. Монтаж, конструкция и доставка в цену не входят, их добавим в смету.</p></div></details>
 <details class="obg-faq__item"><summary>Почему цена «от»?</summary><div class="obg-faq__a"><p>Конструктор считает типовой баннер. Сложный макет, срочность, особая ткань или крепление могут изменить стоимость. Точную смету пришлём после проверки файла.</p></div></details>
 <details class="obg-faq__item"><summary>Какой файл прислать?</summary><div class="obg-faq__a"><p>Для превью подойдёт любой PNG, JPG, SVG или PDF. Для печати лучше вектор (PDF, SVG, AI, EPS) или растр 100–150 точек на дюйм в натуральную величину. Если файла нет, дизайнер соберёт макет по логотипу.</p></div></details>
 <details class="obg-faq__item"><summary>Можно больше 20 × 3 м?</summary><div class="obg-faq__a"><p>Да. Большие баннеры сшиваем из нескольких полотен. Впишите размер в конструктор или оставьте заявку, посчитаем индивидуально.</p></div></details>

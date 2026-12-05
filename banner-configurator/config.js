@@ -6,7 +6,7 @@
   'use strict';
   var BANNER_CONFIG = {
     // Цена клиенту = себестоимость × MARKUP
-    MARKUP: 3,
+    MARKUP: 3.5,
 
     // Клиентская цена «от N ₽» округляется вверх до этого шага, ₽
     PRICE_ROUND_STEP: 100,
@@ -17,7 +17,6 @@
     MIN_WIDTH: 0.3,
     MIN_HEIGHT: 0.3,
     SIZE_STEP: 0.1,
-    MAX_QTY: 100,
 
     // ── Ставки себестоимости (onyx, «уточнить») ──
     COST: {
@@ -35,7 +34,7 @@
     },
 
     // Значения по умолчанию в конфигураторе
-    DEFAULTS: { width: 3, height: 1, qty: 1, bg: '#FE5D26' },
+    DEFAULTS: { width: 3, height: 1, grommets: true, bg: '#FE5D26' },
 
     // TODO: куда отправлять заявку. Пока пусто: форма показывает «заявка принята»,
     // а данные пишутся в консоль (см. app.js, sendLead). На сайте можно поставить '/_order.php'.

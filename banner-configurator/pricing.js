@@ -30,48 +30,45 @@
     return best;
   }
 
-  /* Люверсы: на сторону max(2, ceil(длина/шаг)+1) по готовому размеру,
-     угол двух соседних выбранных сторон считается один раз. */
-  function grommetCount(w, h, sides, c) {
+  /* Люверсы по периметру: на сторону max(2, ceil(длина/шаг)+1) по готовому размеру,
+     каждый угол считается один раз. */
+  function grommetCount(w, h, c) {
     var per = function (len) { return Math.max(c.GROMMETS_MIN_PER_SIDE, ceilSafe(len / c.GROMMET_STEP) + 1); };
-    var s = { top: !!sides.top, right: !!sides.right, bottom: !!sides.bottom, left: !!sides.left };
-    var n = (s.top ? per(w) : 0) + (s.bottom ? per(w) : 0) + (s.left ? per(h) : 0) + (s.right ? per(h) : 0);
-    var corners = (s.top && s.right) + (s.right && s.bottom) + (s.bottom && s.left) + (s.left && s.top);
-    return n - corners;
+    return per(w) + per(w) + per(h) + per(h) - 4;
   }
 
   /**
-   * @param {number} width  готовая ширина, м
-   * @param {number} height готовая высота, м
-   * @param {object} [opts] { qty=1, sides={top,right,bottom,left} (по умолчанию все), exact=false, config }
-   *   exact: true вернёт точную сумму без округления строк, даже если ROUND_LINES включён.
-   * @returns {{total:number, exactTotal:number, lines:Array, plan:object, grommets:number, qty:number}}
+   * Один баннер. opts.grommets (по умолчанию true): люверсы по всему периметру.
+   * Если false, строки люверсов в себестоимости нет.
+   * exact: true вернёт точную сумму без округления строк, даже если ROUND_LINES включён.
+   * @returns {{total:number, exactTotal:number, lines:Array, plan:object, grommets:number}}
    */
   function bannerCost(width, height, opts) {
     opts = opts || {};
     var cfg = opts.config || (typeof module !== 'undefined' && module.exports ? require('./config.js') : root.BANNER_CONFIG);
     var c = cfg.COST;
-    var qty = Math.max(1, Math.floor(opts.qty || 1));
-    var sides = opts.sides || { top: true, right: true, bottom: true, left: true };
+    var withGrommets = opts.grommets !== false;
     var roundLines = c.ROUND_LINES && !opts.exact;
 
     var wp = width + 2 * c.HEM, hp = height + 2 * c.HEM;
     var plan = planOnRoll(wp, hp, c);
-    var fabricExact = r2(plan.cost * qty);
-
-    var grommets = grommetCount(width, height, sides, c);
-    var grommetsExact = r2(grommets * c.GROMMET_PRICE * qty);
+    var fabricExact = r2(plan.cost);
 
     var lines = [
       { key: 'fabric', name: 'Полотно с печатью', exact: fabricExact,
-        sum: roundLines ? ceilTo(fabricExact, c.LINE_ROUND_STEP) : fabricExact },
-      { key: 'grommets', name: 'Люверсы', exact: grommetsExact,
-        sum: roundLines ? ceilTo(grommetsExact, c.LINE_ROUND_STEP) : grommetsExact }
+        sum: roundLines ? ceilTo(fabricExact, c.LINE_ROUND_STEP) : fabricExact }
     ];
+    var grommets = 0, grommetsExact = 0;
+    if (withGrommets) {
+      grommets = grommetCount(width, height, c);
+      grommetsExact = r2(grommets * c.GROMMET_PRICE);
+      lines.push({ key: 'grommets', name: 'Люверсы', exact: grommetsExact,
+        sum: roundLines ? ceilTo(grommetsExact, c.LINE_ROUND_STEP) : grommetsExact });
+    }
     return {
       total: r2(lines.reduce(function (a, l) { return a + l.sum; }, 0)),
       exactTotal: r2(fabricExact + grommetsExact),
-      lines: lines, plan: plan, grommets: grommets, qty: qty
+      lines: lines, plan: plan, grommets: grommets
     };
   }
 

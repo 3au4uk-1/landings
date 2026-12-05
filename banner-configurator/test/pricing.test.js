@@ -11,7 +11,7 @@ const cases = [
 ];
 
 for (const c of cases) {
-  test(`точная себестоимость ${c.w}×${c.h}`, () => {
+  test(`точная себестоимость ${c.w}×${c.h} с люверсами`, () => {
     const r = bannerCost(c.w, c.h, { exact: true });
     assert.equal(r.plan.area, c.area);
     assert.equal(r.plan.strips, c.strips);
@@ -23,22 +23,34 @@ for (const c of cases) {
     assert.equal(r.total, c.total);
     assert.equal(r.exactTotal, c.total);
     const rounded = bannerCost(c.w, c.h);
-    console.log(`${c.w}×${c.h}: точно ${r.total} ₽, со строками до 100 ₽ ${rounded.total} ₽, ` +
+    console.log(`${c.w}×${c.h} с люверсами: точно ${r.total} ₽, со строками до 100 ₽ ${rounded.total} ₽, ` +
       `клиенту от ${clientPrice(rounded.total, cfg)} ₽ (по точной: ${clientPrice(r.total, cfg)} ₽)`);
   });
 }
 
-test('qty умножает строки', () => {
-  assert.equal(bannerCost(3, 1, { qty: 2, exact: true }).total, 4979.2);
+test('без люверсов: только полотно, строки люверсов нет', () => {
+  const r = bannerCost(3, 1, { grommets: false, exact: true });
+  assert.equal(r.grommets, 0);
+  assert.equal(r.lines.length, 1);
+  assert.equal(r.lines[0].key, 'fabric');
+  assert.equal(r.total, 1689.6);
+  const r2 = bannerCost(3, 2, { grommets: false, exact: true });
+  assert.equal(r2.total, 3225.6);
+  const a = bannerCost(3, 1, { grommets: false });
+  const b = bannerCost(3, 2, { grommets: false });
+  console.log(`3×1 без люверсов: точно 1689.6 ₽, со строками до 100 ₽ ${a.total} ₽, клиенту от ${clientPrice(a.total, cfg)} ₽`);
+  console.log(`3×2 без люверсов: точно 3225.6 ₽, со строками до 100 ₽ ${b.total} ₽, клиенту от ${clientPrice(b.total, cfg)} ₽`);
 });
+
 test('округление строк вверх до 100 по флагу', () => {
   const r = bannerCost(3, 1);
   assert.deepEqual(r.lines.map(l => l.sum), [1700, 800]);
   assert.equal(r.total, 2500);
+  const no = bannerCost(3, 1, { grommets: false });
+  assert.deepEqual(no.lines.map(l => l.sum), [1700]);
+  assert.equal(no.total, 1700);
 });
-test('люверсы только сверху и снизу: без углов', () => {
-  assert.equal(bannerCost(3, 1, { sides: { top: true, bottom: true }, exact: true }).grommets, 26);
-});
-test('люверсы сверху и справа: один общий угол', () => {
-  assert.equal(bannerCost(3, 1, { sides: { top: true, right: true }, exact: true }).grommets, 17);
+
+test('по умолчанию люверсы включены', () => {
+  assert.equal(bannerCost(3, 1, { exact: true }).grommets, 32);
 });
