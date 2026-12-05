@@ -6,7 +6,7 @@
   'use strict';
   var BANNER_CONFIG = {
     // Цена клиенту = себестоимость × MARKUP
-    MARKUP: 3.5,
+    MARKUP: 4,
 
     // Клиентская цена «от N ₽» округляется вверх до этого шага, ₽
     PRICE_ROUND_STEP: 100,
